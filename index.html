@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>恒大债务 · 全民年终大礼包</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #140507;
+      --bg-mid: #24090d;
+      --crimson: #e12536;
+      --crimson-dark: #b91726;
+      --card-bg: rgba(34, 14, 17, 0.86);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --gold: #f5b942;
+      --emerald: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      color: #f8f4f4;
+      background: radial-gradient(circle at 50% 0%, #3a0d14 0%, #1c0609 42%, #0e0305 100%);
+      overflow-x: hidden;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Top Marquee */
+    .marquee-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(90deg, #b81523 0%, #df2334 50%, #b81523 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(185, 23, 38, 0.35);
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 32px;
+      padding: 8px 0;
+      animation: marquee-scroll 18s linear infinite;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #fff6f6;
+    }
+
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Glass Cards */
+    .festive-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .cert-card {
+      background: linear-gradient(155deg, rgba(64, 15, 22, 0.94) 0%, rgba(28, 9, 12, 0.96) 65%, rgba(20, 7, 10, 0.98) 100%);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Shimmer mystery value */
+    .mystery-bar {
+      width: 96px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,110,110,0.22) 50%, rgba(255,255,255,0.06) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite linear;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Gift box bounce */
+    .gift-float {
+      animation: gift-bob 2.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    .gift-float:hover {
+      animation: gift-wiggle 0.55s ease-in-out infinite;
+    }
+
+    @keyframes gift-bob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.02); }
+    }
+
+    @keyframes gift-wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1.03); }
+      25% { transform: rotate(-3deg) scale(1.04); }
+      75% { transform: rotate(3deg) scale(1.04); }
+    }
+
+    /* Primary CTA button */
+    .btn-crimson {
+      background: linear-gradient(180deg, #ef2b3d 0%, #c91828 100%);
+      box-shadow: 0 8px 24px rgba(225, 37, 54, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-crimson:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 10px 28px rgba(225, 37, 54, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-crimson:active {
+      transform: scale(0.98);
+    }
+
+    /* Step states */
+    .step-item {
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .step-item.active {
+      background: rgba(245, 185, 66, 0.08);
+      border-color: rgba(245, 185, 66, 0.45);
+      box-shadow: 0 0 20px rgba(245, 185, 66, 0.12);
+    }
+
+    .step-item.done {
+      background: rgba(34, 197, 94, 0.07);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    /* Page transitions */
+    .view-section {
+      display: none;
+      animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Family pill active */
+    .family-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d6caca;
+      transition: all 0.18s ease;
+    }
+
+    .family-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .family-btn.selected {
+      background: linear-gradient(180deg, #e12536 0%, #bd1625 100%);
+      border-color: #ff6b78;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(225, 37, 54, 0.4);
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(24, 12, 14, 0.95);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Progress Ring */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.12s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Swapping prank button animation */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .swap-pop {
+      animation: popSwap 0.24s ease;
+    }
+
+    @keyframes popSwap {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Sticky Top Red Festive Banner -->
+  <div class="marquee-bar" aria-label="活动公告">
+    <div class="marquee-track">
+      <span>🎄 圣诞派发进行中</span>
+      <span>恒大债务全民共享 ❄️</span>
+      <span>🎁 人人有份 · 出生即达标</span>
+      <span>🎄 圣诞派发进行中</span>
+      <span>恒大债务全民共享 ❄️</span>
+      <span>🎁 人人有份 · 出生即达标</span>
+    </div>
+  </div>
+
+  <main class="app-shell px-4 pt-4">
+    <!-- Festive Audio Player Card -->
+    <section class="festive-card rounded-2xl px-3.5 py-2.5 mb-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="music-icon-box" class="w-10 h-10 rounded-xl bg-emerald-950/90 border border-emerald-500/35 flex items-center justify-center text-xl shrink-0">
+          🎄
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold text-white truncate">圣诞背景音乐 · 节日配乐</div>
+          <div id="music-status-text" class="text-xs text-stone-400 truncate">点击右侧按钮播放圣诞旋律</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="music-toggle-btn" type="button" aria-label="播放或暂停圣诞背景音乐"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center text-white transition active:scale-95">
+          <span id="music-btn-glyph" class="text-sm leading-none">▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: LANDING / CLAIM ==================== -->
+    <section id="view-landing" class="view-section active">
+      <div class="text-center mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium bg-emerald-950/70 border border-emerald-400/30 text-emerald-200">
+          <span>❄️</span>
+          <span>特别派发 · 限时领取</span>
+          <span>❄️</span>
+        </span>
+      </div>
+
+      <h1 class="text-center text-[21px] sm:text-[24px] font-extrabold tracking-tight leading-snug mb-3 text-white whitespace-nowrap">
+        🎄 恭喜！你有一份<span class="text-[#ff4757]">股票待领取</span> 🎁
+      </h1>
+
+      <p class="text-[14px] leading-relaxed text-stone-300/90 mb-5 px-1">
+        海外企业已经把股票发到了每一个孩子手里。这一次，轮到我们了。国内知名企业倾情派发，人人有份，点开即得——你的一份，已经为你预留好了。
+      </p>
+
+      <!-- Stock Preview Card -->
+      <div class="festive-card rounded-2xl p-5 mb-6">
+        <div class="space-y-3.5 text-sm">
+          <div class="flex items-center justify-between pb-3 border-b border-white/8">
+            <span class="text-stone-400">派发标的</span>
+            <span class="font-semibold text-white">人均 1 份</span>
+          </div>
+          <div class="flex items-center justify-between pb-3 border-b border-white/8">
+            <span class="text-stone-400">你的份额</span>
+            <span class="font-semibold text-white">1 份（人均）</span>
+          </div>
+          <div class="flex items-center justify-between pb-3 border-b border-white/8">
+            <span class="text-stone-400">当前市值</span>
+            <div class="mystery-bar" title="领取后揭晓"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-stone-400">走势</span>
+            <span class="font-semibold text-[#ff4d5a] flex items-center gap-1">
+              <span class="text-xs">▲</span> 持续派发中
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-5 mt-5 border-t border-white/10 text-center">
+          <div>
+            <div class="text-[17px] font-extrabold text-white">14.08亿份</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">总派发量</div>
+          </div>
+          <div class="border-x border-white/8">
+            <div class="text-[17px] font-extrabold text-white">人人有份</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">覆盖范围</div>
+          </div>
+          <div>
+            <div class="text-[17px] font-extrabold text-white">0门槛</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">出生即达标</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Festive Gift Box Scene -->
+      <div class="relative flex items-end justify-center pt-3 pb-4 mb-2 select-none">
+        <span class="text-4xl absolute left-3 bottom-3 drop-shadow-lg" aria-hidden="true">🎄</span>
+
+        <button id="gift-box-btn" type="button" aria-label="点击礼盒领取" class="gift-float focus:outline-none cursor-pointer bg-transparent border-0 p-0">
+          <svg width="164" height="148" viewBox="0 0 164 148" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_14px_24px_rgba(225,37,54,0.35)]">
+            <!-- Bow left loop -->
+            <path d="M82 40C65 14 38 14 40 32C42 46 66 44 82 40Z" fill="#ff748c"/>
+            <path d="M82 40C68 22 48 22 48 33C49 41 68 41 82 40Z" fill="#ff9eb0"/>
+            <!-- Bow right loop -->
+            <path d="M82 40C99 14 126 14 124 32C122 46 98 44 82 40Z" fill="#ff5c77"/>
+            <path d="M82 40C96 22 116 22 116 33C115 41 96 41 82 40Z" fill="#ff8fa3"/>
+            <!-- Bow center knot -->
+            <ellipse cx="82" cy="40" rx="10" ry="7" fill="#ffd166"/>
+            <!-- Box Lid -->
+            <rect x="18" y="42" width="128" height="26" rx="7" fill="url(#lidGrad)"/>
+            <rect x="70" y="42" width="24" height="26" fill="url(#ribbonGrad)"/>
+            <!-- Lid shadow -->
+            <rect x="26" y="68" width="112" height="7" fill="rgba(0,0,0,0.28)"/>
+            <!-- Box Body -->
+            <rect x="26" y="68" width="112" height="70" rx="8" fill="url(#bodyGrad)"/>
+            <rect x="70" y="68" width="24" height="70" fill="url(#ribbonGrad)"/>
+            <!-- Subtle shine -->
+            <rect x="34" y="76" width="8" height="52" rx="4" fill="rgba(255,255,255,0.12)"/>
+            <defs>
+              <linearGradient id="lidGrad" x1="18" y1="42" x2="146" y2="68" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f23548"/>
+                <stop offset="1" stop-color="#b81423"/>
+              </linearGradient>
+              <linearGradient id="bodyGrad" x1="26" y1="68" x2="138" y2="138" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#dc2234"/>
+                <stop offset="1" stop-color="#960f1c"/>
+              </linearGradient>
+              <linearGradient id="ribbonGrad" x1="70" y1="42" x2="94" y2="138" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff8da1"/>
+                <stop offset="0.5" stop-color="#ff5e7a"/>
+                <stop offset="1" stop-color="#e03a58"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </button>
+
+        <span class="text-4xl absolute right-3 bottom-3 drop-shadow-lg" aria-hidden="true">🎅</span>
+      </div>
+
+      <!-- Primary Claim CTA -->
+      <button id="claim-btn" type="button" class="btn-crimson w-full py-4 rounded-xl text-[17px] font-bold text-white tracking-wide cursor-pointer">
+        立即领取我的股票
+      </button>
+
+      <!-- Fine print -->
+      <footer class="mt-5 text-center space-y-1 text-[11px] text-stone-400/75 leading-relaxed">
+        <p>点击领取即视为自愿成为股东，派发自愿，概不退换</p>
+        <p>本派发最终解释权归全体国民所有</p>
+        <p class="pt-1 text-stone-500">本页面为恶搞互动页面，数据取自公开年报，仅供娱乐</p>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: VERIFICATION / LOADING ==================== -->
+    <section id="view-loading" class="view-section">
+      <div class="text-center mb-6 pt-1">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-medium bg-emerald-950/70 border border-emerald-400/30 text-emerald-200">
+          <span>❄️</span>
+          <span>安全核验 · 股东账户服务</span>
+          <span>❄️</span>
+        </span>
+      </div>
+
+      <!-- Circular Progress Ring -->
+      <div class="flex flex-col items-center mb-6">
+        <div class="relative w-32 h-32 flex items-center justify-center mb-5">
+          <svg class="w-32 h-32" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.09)" stroke-width="6" fill="rgba(255,255,255,0.02)" />
+            <circle id="ring-progress" class="progress-ring-circle" cx="60" cy="60" r="52"
+              stroke="url(#ringGrad)" stroke-width="6" stroke-linecap="round" fill="transparent"
+              stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#ef4444" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span id="ring-percent" class="text-2xl font-extrabold text-white tracking-tight">0%</span>
+          </div>
+        </div>
+
+        <h2 id="loading-title" class="text-xl font-bold text-white mb-1.5 text-center">正在核验身份信息...</h2>
+        <p id="loading-subtitle" class="text-xs text-stone-400 text-center">正在确认领取资格</p>
+      </div>
+
+      <!-- 4-Step Verification List -->
+      <div class="space-y-3 mb-7">
+        <div id="step-1" class="step-item rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-white/10 text-stone-300 shrink-0">1</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white">核验身份</div>
+              <div class="text-xs text-stone-400">确认你是中国人</div>
+            </div>
+          </div>
+          <span class="step-status text-xs font-medium text-stone-500 shrink-0">等待中</span>
+        </div>
+
+        <div id="step-2" class="step-item rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-white/10 text-stone-300 shrink-0">2</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white">匹配股东账户</div>
+              <div class="text-xs text-stone-400">出生时已自动开户</div>
+            </div>
+          </div>
+          <span class="step-status text-xs font-medium text-stone-500 shrink-0">等待中</span>
+        </div>
+
+        <div id="step-3" class="step-item rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-white/10 text-stone-300 shrink-0">3</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white">计算你的份额</div>
+              <div class="text-xs text-stone-400">总额 ÷ 14.08 亿人</div>
+            </div>
+          </div>
+          <span class="step-status text-xs font-medium text-stone-500 shrink-0">等待中</span>
+        </div>
+
+        <div id="step-4" class="step-item rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-white/10 text-stone-300 shrink-0">4</div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white">资产到账中...</div>
+              <div class="text-xs text-stone-400">正在生成专属债务凭证</div>
+            </div>
+          </div>
+          <span class="step-status text-xs font-medium text-stone-500 shrink-0">等待中</span>
+        </div>
+      </div>
+
+      <!-- Bottom Linear Progress Bar -->
+      <div>
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span id="bar-label" class="text-stone-300 font-medium">开始核验</span>
+          <span id="bar-percent" class="text-stone-300 font-semibold">0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="bar-fill" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-red-500 to-rose-500 transition-all duration-100" style="width: 0%;"></div>
+        </div>
+        <p class="text-center text-xs text-stone-400 mt-4">请稍候，债务马上到账</p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULT / DEBT CERTIFICATE ==================== -->
+    <section id="view-result" class="view-section">
+      <div class="mb-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/40 text-emerald-400">
+          <span>✓</span>
+          <span>领取成功</span>
+        </span>
+      </div>
+
+      <h1 class="text-[26px] font-extrabold tracking-tight text-white mb-2.5 leading-snug">
+        恭喜你，领到了<span class="text-[#ff4757]">恒大的债务</span>
+      </h1>
+
+      <p class="text-[13.5px] leading-relaxed text-stone-300/90 mb-5">
+        人家发的是股票，我们发的是债务。恒大 2022 年末总负债 2.44 万亿元，平均分给全国每一个人——不多不少，你的这一份，已经到账了。
+      </p>
+
+      <!-- Official Debt Certificate Card -->
+      <div class="cert-card rounded-2xl p-5 mb-4 relative overflow-hidden">
+        <!-- Decorative top-right stamp -->
+        <div class="absolute top-4 right-4 px-2.5 py-1 rounded-md border border-red-400/50 bg-red-950/60 text-red-300 text-xs font-bold tracking-wider">
+          已清算
+        </div>
+
+        <div class="mb-4 pr-16">
+          <div class="text-base font-bold text-white">中国恒大集团</div>
+          <div class="text-lg font-extrabold text-white tracking-wide">债务份额凭证</div>
+          <div class="text-[11px] text-stone-400 mt-1">股票代码 03333.HK · 持有人：你（及全国人民）</div>
+        </div>
+
+        <div class="py-3.5 border-y border-white/10 mb-4">
+          <div class="text-xs text-stone-400 mb-1">你的份额 · 应承担金额</div>
+          <div id="cert-amount" class="text-4xl font-black text-[#ff4757] tracking-tight">−¥1,731</div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-stone-400 shrink-0">已领取</span>
+            <span id="cert-shares-text" class="text-right font-semibold text-white">1 份 · 状态：已到账 · 不可退回 · 不可转让 · 终身有效</span>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-stone-400 shrink-0">派发来源</span>
+            <span class="text-right font-medium text-stone-200">¥24,374.1 亿元（2022 年末总负债）</span>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-stone-400 shrink-0">派发对象</span>
+            <span class="text-right font-medium text-stone-200">全国 140,828 万人，人人有份</span>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-stone-400 shrink-0">认领方式</span>
+            <span class="text-right font-medium text-stone-200">出生即自动认领，无需申请</span>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-stone-400 shrink-0">分红预期</span>
+            <span class="text-right font-bold text-rose-300">无。还要倒贴。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Cards -->
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="festive-card rounded-2xl p-3.5 border-emerald-500/25">
+          <div class="text-xs font-bold text-white mb-1.5 flex items-center gap-1">
+            <span>🇺🇸</span>
+            <span>美国孩子领到</span>
+          </div>
+          <div class="text-sm font-extrabold text-emerald-400 mb-2">+2 股 SpaceX ≈ +$304</div>
+          <p class="text-[11.5px] leading-relaxed text-stone-300/85">
+            马斯克把 SpaceX 股票拆 1 股，打进儿童账户。从小就是股东，增长有他一份。
+          </p>
+        </div>
+
+        <div class="festive-card rounded-2xl p-3.5 border-red-500/30">
+          <div class="text-xs font-bold text-white mb-1.5">你领到</div>
+          <div id="compare-your-debt" class="text-sm font-extrabold text-[#ff4d5a] mb-2">恒大债务 1 份 = −¥1,731</div>
+          <p class="text-[11.5px] leading-relaxed text-stone-300/85">
+            不用申请，不用排队，还没出生，账单已经替你留好了。
+          </p>
+        </div>
+      </div>
+
+      <!-- Debt Breakdown Card -->
+      <div class="festive-card rounded-2xl p-5 mb-4">
+        <h2 id="breakdown-heading" class="text-base font-bold text-white mb-4">你的 ¥1,731，具体欠的是什么？</h2>
+
+        <div class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span class="text-stone-200 truncate">应付贸易账款及其他应付款（欠供应商、工程款...）</span>
+              <span id="bd-trade" class="font-bold text-[#ff4d5a] shrink-0">−¥712</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/8 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#ff4757] to-[#ff6b81]" style="width: 41.1%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span class="text-stone-200 truncate">合约负债（收了房款，房子还没交）</span>
+              <span id="bd-contract" class="font-bold text-[#ff6b4a] shrink-0">−¥512</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/8 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#ff6348] to-[#ff7f50]" style="width: 29.6%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span class="text-stone-200 truncate">借款（银行与各类融资）</span>
+              <span id="bd-borrow" class="font-bold text-[#f59e0b] shrink-0">−¥435</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/8 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#f59e0b] to-[#fbbf24]" style="width: 25.1%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span class="text-stone-200 truncate">其他负债</span>
+              <span id="bd-other" class="font-bold text-rose-300 shrink-0">−¥72</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/8 overflow-hidden">
+              <div class="h-full rounded-full bg-rose-400/80" style="width: 4.2%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-stone-400/80 mt-4 pt-3 border-t border-white/8">
+          按恒大 2022 年末总负债与全国总人口估算人均。其中“合约负债”是指已收购房款、尚未履行交付义务所形成的负债。此处分类金额按财报构成比例拆分估算。
+        </p>
+      </div>
+
+      <!-- Family Calculator Card -->
+      <div class="festive-card rounded-2xl p-5 mb-5">
+        <h2 class="text-base font-bold text-white mb-3.5">全家一起领，更热闹</h2>
+
+        <div id="family-grid" class="grid grid-cols-3 gap-2.5 mb-4">
+          <button type="button" class="family-btn py-2.5 rounded-xl text-sm cursor-pointer" data-count="1">1口人</button>
+          <button type="button" class="family-btn py-2.5 rounded-xl text-sm cursor-pointer" data-count="2">2口人</button>
+          <button type="button" class="family-btn selected py-2.5 rounded-xl text-sm cursor-pointer" data-count="3">3口人</button>
+          <button type="button" class="family-btn py-2.5 rounded-xl text-sm cursor-pointer" data-count="4">4口人</button>
+          <button type="button" class="family-btn py-2.5 rounded-xl text-sm cursor-pointer" data-count="5">5口人</button>
+          <button type="button" class="family-btn py-2.5 rounded-xl text-sm cursor-pointer" data-count="6">6口人</button>
+        </div>
+
+        <div class="text-center text-sm text-stone-200 pt-1">
+          你家 <span id="family-count-label" class="font-bold text-white">3</span> 口人，合计领到
+          <span id="family-total-amount" class="text-xl font-black text-[#ff4757] ml-1">−¥5,193</span>
+        </div>
+      </div>
+
+      <!-- Prank Action Row (Swaps on Reject!) -->
+      <div id="action-row" class="action-row mb-3">
+        <button id="btn-more" type="button" class="btn-crimson py-3.5 rounded-xl text-sm font-bold text-white cursor-pointer">
+          再来一份
+        </button>
+        <button id="btn-reject" type="button" class="py-3.5 rounded-xl text-sm font-semibold text-stone-200 bg-white/8 hover:bg-white/12 border border-white/15 transition cursor-pointer">
+          拒绝领取
+        </button>
+      </div>
+
+      <!-- Share Button -->
+      <button id="btn-share" type="button" class="w-full py-3.5 rounded-xl text-sm font-semibold text-white bg-white/8 hover:bg-white/12 border border-white/15 transition active:scale-[0.99] cursor-pointer mb-4">
+        分享给朋友一起领
+      </button>
+
+      <!-- Replay Link -->
+      <div class="text-center mb-3">
+        <button id="btn-replay" type="button" class="text-xs text-stone-400 hover:text-stone-200 underline underline-offset-4 bg-transparent border-0 cursor-pointer">
+          重新体验领取流程
+        </button>
+      </div>
+
+      <footer class="text-center text-[11px] text-stone-500 leading-relaxed">
+        纯属恶搞网页娱乐，不代表恒大债务个人真实承担义务
+      </footer>
+    </section>
+  </main>
+
+  <!-- In-page Toast -->
+  <div id="toast" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const BASE_DEBT = 1731;
+      const BREAKDOWN_BASE = {
+        trade: 712,
+        contract: 512,
+        borrow: 435,
+        other: 72
+      };
+
+      const state = {
+        shares: 1,
+        familyCount: 3,
+        swapped: false,
+        rejectAttempts: 0,
+        loadingTimer: null,
+        musicPlaying: false,
+        audioCtx: null,
+        musicInterval: null,
+        noteIdx: 0
+      };
+
+      // DOM elements
+      const viewLanding = document.getElementById('view-landing');
+      const viewLoading = document.getElementById('view-loading');
+      const viewResult = document.getElementById('view-result');
+
+      const claimBtn = document.getElementById('claim-btn');
+      const giftBoxBtn = document.getElementById('gift-box-btn');
+      const musicToggleBtn = document.getElementById('music-toggle-btn');
+      const musicBtnGlyph = document.getElementById('music-btn-glyph');
+      const musicStatusText = document.getElementById('music-status-text');
+
+      const ringProgress = document.getElementById('ring-progress');
+      const ringPercent = document.getElementById('ring-percent');
+      const loadingTitle = document.getElementById('loading-title');
+      const loadingSubtitle = document.getElementById('loading-subtitle');
+      const barLabel = document.getElementById('bar-label');
+      const barPercent = document.getElementById('bar-percent');
+      const barFill = document.getElementById('bar-fill');
+
+      const certAmount = document.getElementById('cert-amount');
+      const certSharesText = document.getElementById('cert-shares-text');
+      const compareYourDebt = document.getElementById('compare-your-debt');
+      const breakdownHeading = document.getElementById('breakdown-heading');
+      const bdTrade = document.getElementById('bd-trade');
+      const bdContract = document.getElementById('bd-contract');
+      const bdBorrow = document.getElementById('bd-borrow');
+      const bdOther = document.getElementById('bd-other');
+
+      const familyGrid = document.getElementById('family-grid');
+      const familyCountLabel = document.getElementById('family-count-label');
+      const familyTotalAmount = document.getElementById('family-total-amount');
+
+      const actionRow = document.getElementById('action-row');
+      const btnMore = document.getElementById('btn-more');
+      const btnReject = document.getElementById('btn-reject');
+      const btnShare = document.getElementById('btn-share');
+      const btnReplay = document.getElementById('btn-replay');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      function formatYuan(num) {
+        return num.toLocaleString('zh-CN');
+      }
+
+      // ==================== FESTIVE WEB AUDIO SYNTH ====================
+      // Cheerful holiday bell melody ("Jingle Bells" chorus in C major)
+      const MELODY = [
+        [659.25, 0.22], [659.25, 0.22], [659.25, 0.44],
+        [659.25, 0.22], [659.25, 0.22], [659.25, 0.44],
+        [659.25, 0.22], [783.99, 0.22], [523.25, 0.30], [587.33, 0.14], [659.25, 0.65],
+        [698.46, 0.22], [698.46, 0.22], [698.46, 0.30], [698.46, 0.14],
+        [698.46, 0.22], [659.25, 0.22], [659.25, 0.22], [659.25, 0.22],
+        [659.25, 0.22], [587.33, 0.22], [587.33, 0.22], [659.25, 0.22], [587.33, 0.44], [783.99, 0.55]
+      ];
+
+      function playBellNote(freq, duration) {
+        if (!state.audioCtx) return;
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const osc2 = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc2.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.18);
+
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(state.audioCtx.destination);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + duration + 0.2);
+        osc2.stop(now + duration + 0.2);
+      }
+
+      function scheduleNextNote() {
+        if (!state.musicPlaying) return;
+        const [freq, dur] = MELODY[state.noteIdx % MELODY.length];
+        playBellNote(freq, dur);
+        state.noteIdx = (state.noteIdx + 1) % MELODY.length;
+        state.musicInterval = setTimeout(scheduleNextNote, dur * 1000 + 60);
+      }
+
+      function startMusic() {
+        if (state.musicPlaying) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioContextClass();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+          state.musicPlaying = true;
+          musicBtnGlyph.textContent = '⏸';
+          musicStatusText.textContent = '正在播放圣诞节日背景旋律';
+          scheduleNextNote();
+        } catch (e) {
+          showToast('当前环境暂不支持音频播放');
+        }
+      }
+
+      function stopMusic() {
+        state.musicPlaying = false;
+        if (state.musicInterval) {
+          clearTimeout(state.musicInterval);
+          state.musicInterval = null;
+        }
+        musicBtnGlyph.textContent = '▶';
+        musicStatusText.textContent = '已暂停 · 点击继续播放圣诞旋律';
+      }
+
+      musicToggleBtn.addEventListener('click', () => {
+        if (state.musicPlaying) {
+          stopMusic();
+        } else {
+          startMusic();
+        }
+      });
+
+      // ==================== SNOWFALL CANVAS ====================
+      const snowCanvas = document.getElementById('snow-canvas');
+      const sctx = snowCanvas.getContext('2d');
+      let flakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        const count = Math.min(55, Math.max(24, Math.floor(window.innerWidth / 14)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.4 + 0.9,
+          vy: Math.random() * 0.75 + 0.35,
+          vx: (Math.random() - 0.5) * 0.45,
+          alpha: Math.random() * 0.55 + 0.2
+        }));
+      }
+
+      function animateSnow() {
+        sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          sctx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      window.addEventListener('resize', resizeSnow);
+      resizeSnow();
+      animateSnow();
+
+      // ==================== VIEW SWITCHING ====================
+      function showView(target) {
+        [viewLanding, viewLoading, viewResult].forEach(el => el.classList.remove('active'));
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ==================== VERIFICATION SEQUENCE ====================
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 52; // 326.73
+
+      function setStepState(index, status) {
+        const el = document.getElementById(`step-${index}`);
+        if (!el) return;
+        const badge = el.querySelector('.step-badge');
+        const statusEl = el.querySelector('.step-status');
+
+        el.classList.remove('active', 'done');
+        if (status === 'pending') {
+          badge.textContent = String(index);
+          badge.className = 'step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-white/10 text-stone-300 shrink-0';
+          statusEl.textContent = '等待中';
+          statusEl.className = 'step-status text-xs font-medium text-stone-500 shrink-0';
+        } else if (status === 'active') {
+          el.classList.add('active');
+          badge.textContent = String(index);
+          badge.className = 'step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-amber-500 text-stone-950 shrink-0';
+          statusEl.textContent = '处理中...';
+          statusEl.className = 'step-status text-xs font-semibold text-amber-400 shrink-0';
+        } else if (status === 'done') {
+          el.classList.add('done');
+          badge.textContent = '✓';
+          badge.className = 'step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-emerald-500 text-stone-950 shrink-0';
+          statusEl.textContent = '已完成';
+          statusEl.className = 'step-status text-xs font-semibold text-emerald-400 shrink-0';
+        }
+      }
+
+      function updateProgressUI(pct) {
+        const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+        const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+        ringProgress.style.strokeDashoffset = String(offset);
+        ringPercent.textContent = `${clamped}%`;
+        barPercent.textContent = `${clamped}%`;
+        barFill.style.width = `${clamped}%`;
+
+        if (clamped < 22) {
+          loadingTitle.textContent = '正在核验身份信息...';
+          loadingSubtitle.textContent = '正在确认领取资格';
+          barLabel.textContent = '开始核验';
+          setStepState(1, 'active');
+          setStepState(2, 'pending');
+          setStepState(3, 'pending');
+          setStepState(4, 'pending');
+        } else if (clamped < 28) {
+          loadingTitle.textContent = '正在核验身份信息...';
+          loadingSubtitle.textContent = '正在确认领取资格';
+          barLabel.textContent = '身份核验完成';
+          setStepState(1, 'done');
+          setStepState(2, 'pending');
+          setStepState(3, 'pending');
+          setStepState(4, 'pending');
+        } else if (clamped < 52) {
+          loadingTitle.textContent = '正在匹配股东账户...';
+          loadingSubtitle.textContent = '正在匹配你的专属账户信息';
+          barLabel.textContent = '第 2 项处理中';
+          setStepState(1, 'done');
+          setStepState(2, 'active');
+          setStepState(3, 'pending');
+          setStepState(4, 'pending');
+        } else if (clamped < 78) {
+          loadingTitle.textContent = '正在计算你的债务份额...';
+          loadingSubtitle.textContent = '正在按全国人口口径计算份额';
+          barLabel.textContent = clamped < 72 ? '第 3 项处理中' : '份额计算完成';
+          setStepState(1, 'done');
+          setStepState(2, 'done');
+          setStepState(3, 'active');
+          setStepState(4, 'pending');
+        } else if (clamped < 98) {
+          loadingTitle.textContent = '资产到账中...';
+          loadingSubtitle.textContent = '正在生成你的专属债务份额凭证';
+          barLabel.textContent = '第 4 项处理中';
+          setStepState(1, 'done');
+          setStepState(2, 'done');
+          setStepState(3, 'done');
+          setStepState(4, 'active');
+        } else {
+          loadingTitle.textContent = '正在打开你的债务凭证...';
+          loadingSubtitle.textContent = '核验通过，正在整理领取结果';
+          barLabel.textContent = '领取流程已完成';
+          setStepState(1, 'done');
+          setStepState(2, 'done');
+          setStepState(3, 'done');
+          setStepState(4, 'done');
+        }
+      }
+
+      function fireConfetti() {
+        if (typeof confetti !== 'function') return;
+        confetti({
+          particleCount: 70,
+          spread: 75,
+          origin: { y: 0.35 },
+          colors: ['#ff4757', '#ffd166', '#22c55e', '#ffffff']
+        });
+      }
+
+      function startClaimFlow() {
+        if (!state.musicPlaying) {
+          startMusic();
+        }
+        if (state.loadingTimer) {
+          clearInterval(state.loadingTimer);
+          state.loadingTimer = null;
+        }
+        showView(viewLoading);
+        let pct = 0;
+        updateProgressUI(0);
+
+        const durationMs = 5200;
+        const startTime = Date.now();
+        state.loadingTimer = setInterval(() => {
+          const elapsed = Date.now() - startTime;
+          pct = Math.min(100, (elapsed / durationMs) * 100);
+          updateProgressUI(pct);
+          if (pct >= 100) {
+            clearInterval(state.loadingTimer);
+            state.loadingTimer = null;
+            setTimeout(() => {
+              renderResult();
+              showView(viewResult);
+              fireConfetti();
+            }, 420);
+          }
+        }, 60);
+      }
+
+      claimBtn.addEventListener('click', startClaimFlow);
+      giftBoxBtn.addEventListener('click', startClaimFlow);
+
+      // ==================== RESULT STATE & INTERACTIONS ====================
+      function renderResult() {
+        const personalDebt = BASE_DEBT * state.shares;
+        certAmount.textContent = `−¥${formatYuan(personalDebt)}`;
+        certSharesText.textContent = `${state.shares} 份 · 状态：已到账 · 不可退回 · 不可转让 · 终身有效`;
+        compareYourDebt.textContent = `恒大债务 ${state.shares} 份 = −¥${formatYuan(personalDebt)}`;
+        breakdownHeading.textContent = `你的 ¥${formatYuan(personalDebt)}，具体欠的是什么？`;
+
+        bdTrade.textContent = `−¥${formatYuan(BREAKDOWN_BASE.trade * state.shares)}`;
+        bdContract.textContent = `−¥${formatYuan(BREAKDOWN_BASE.contract * state.shares)}`;
+        bdBorrow.textContent = `−¥${formatYuan(BREAKDOWN_BASE.borrow * state.shares)}`;
+        bdOther.textContent = `−¥${formatYuan(BREAKDOWN_BASE.other * state.shares)}`;
+
+        const familyDebt = BASE_DEBT * state.familyCount;
+        familyCountLabel.textContent = String(state.familyCount);
+        familyTotalAmount.textContent = `−¥${formatYuan(familyDebt)}`;
+
+        const familyBtns = familyGrid.querySelectorAll('.family-btn');
+        familyBtns.forEach(btn => {
+          const c = Number(btn.getAttribute('data-count'));
+          btn.classList.toggle('selected', c === state.familyCount);
+        });
+      }
+
+      // Family calculator buttons
+      familyGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.family-btn');
+        if (!btn) return;
+        state.familyCount = Number(btn.getAttribute('data-count')) || 1;
+        renderResult();
+      });
+
+      // "再来一份" button
+      btnMore.addEventListener('click', () => {
+        state.shares += 1;
+        renderResult();
+        fireConfetti();
+        showToast(`🎉 感谢支持！已为你追加至 ${state.shares} 份（合计 −¥${formatYuan(BASE_DEBT * state.shares)}）`);
+      });
+
+      // "拒绝领取" prank swap button
+      const REJECT_QUIPS = [
+        '拒绝失败！按钮已经自动换位 😏',
+        '出生即自动认领，想退都退不掉哦 🎁',
+        '手速再快也没用，债务已终身绑定 ❄️',
+        '别点拒绝啦，不如点旁边“再来一份” 🎄'
+      ];
+
+      function swapActionButtons() {
+        state.swapped = !state.swapped;
+        if (state.swapped) {
+          actionRow.appendChild(btnMore);
+        } else {
+          actionRow.appendChild(btnReject);
+        }
+        btnMore.classList.remove('swap-pop');
+        btnReject.classList.remove('swap-pop');
+        void btnMore.offsetWidth;
+        btnMore.classList.add('swap-pop');
+        btnReject.classList.add('swap-pop');
+      }
+
+      btnReject.addEventListener('click', (e) => {
+        e.preventDefault();
+        swapActionButtons();
+        const msg = REJECT_QUIPS[state.rejectAttempts % REJECT_QUIPS.length];
+        state.rejectAttempts += 1;
+        showToast(msg);
+      });
+
+      // Share button with clipboard fallback
+      btnShare.addEventListener('click', () => {
+        const personalDebt = BASE_DEBT * state.shares;
+        const familyDebt = BASE_DEBT * state.familyCount;
+        const shareText = `🎄 恭喜！你有一份年终“股票”待领取！我刚刚领到了 ${state.shares} 份恒大债务（−¥${formatYuan(personalDebt)}），我家 ${state.familyCount} 口人合计 −¥${formatYuan(familyDebt)}，人人有份、出生即达标，快来查收你的那一份！`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText)
+            .then(() => showToast('📋 已复制分享文案，快发给朋友一起领吧！'))
+            .catch(() => fallbackCopy(shareText));
+        } else {
+          fallbackCopy(shareText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 已复制分享文案，快发给朋友一起领吧！');
+        } catch (err) {
+          showToast('分享文案已准备好，可直接转发给好友！');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Replay button
+      btnReplay.addEventListener('click', () => {
+        state.shares = 1;
+        state.familyCount = 3;
+        state.rejectAttempts = 0;
+        if (state.swapped) {
+          swapActionButtons();
+        }
+        showView(viewLanding);
+      });
+    })();
+  </script>
+</body>
+</html>
